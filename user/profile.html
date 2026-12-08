@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль — Томиока Кос</title>
+    <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="user">
+    <div data-header></div>
+
+    <div class="container">
+        <h1 class="page-title">Личный кабинет</h1>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar"><i class="fas fa-user"></i></div>
+                <div class="profile-info">
+                    <h2>Иванов Иван</h2>
+                    <div class="profile-role">Пользователь</div>
+                </div>
+            </div>
+            <form onsubmit="event.preventDefault(); alert('Данные сохранены (демо)');">
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label">Имя *</label><input type="text" class="form-input"
+                            value="Иван" required></div>
+                    <div class="form-group"><label class="form-label">Фамилия *</label><input type="text"
+                            class="form-input" value="Иванов" required></div>
+                </div>
+                <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input"
+                        value="ivan@example.com" required></div>
+                <button type="submit" class="save-btn">Сохранить изменения</button>
+            </form>
+        </div>
+
+        <div class="navigation-card">
+            <div class="nav-grid">
+                <a href="orders.html" class="nav-btn"><i class="fas fa-shopping-bag nav-icon"></i><span>Мои
+                        заказы</span></a>
+                <a href="favorites.html" class="nav-btn"><i class="fas fa-heart nav-icon"></i><span>Избранное</span></a>
+                <a href="cart.html" class="nav-btn"><i
+                        class="fas fa-shopping-cart nav-icon"></i><span>Корзина</span></a>
+                <a href="../index.html" class="logout-btn" style="text-decoration:none;"><i
+                        class="fas fa-sign-out-alt"></i> Выйти</a>
+            </div>
+        </div>
+    </div>
+
+    <div data-footer></div>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/store.js"></script>
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+</body>
+
+</html>

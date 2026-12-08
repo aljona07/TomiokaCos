@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Томиока Кос — Каталог</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="user">
+    <div data-header></div>
+
+    <div class="catalog-page">
+        <div class="container">
+            <div class="catalog-header">
+                <h1 class="catalog-title">Каталог косплея</h1>
+                <p class="catalog-subtitle">Множество уникальных костюмов и аксессуаров</p>
+
+                <div class="catalog-controls">
+                    <div class="search-box">
+                        <input type="text" id="search-input" class="search-input"
+                            placeholder="Поиск костюмов, персонажей...">
+                        <button class="search-btn"><i class="fas fa-search"></i></button>
+                    </div>
+                    <div class="sorting">
+                        <select id="sort-select" class="sort-select">
+                            <option value="">По умолчанию</option>
+                            <option value="popular">По популярности</option>
+                            <option value="price_asc">По цене (сначала дешевле)</option>
+                            <option value="price_desc">По цене (сначала дороже)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="catalog-content">
+                <aside class="filters-sidebar">
+                    <div class="filter-section">
+                        <h3 class="filter-title">Категории</h3>
+                        <div class="filter-options" id="category-filters"></div>
+                    </div>
+                </aside>
+
+                <main class="products-main">
+                    <div class="products-grid" id="products-grid"></div>
+                    <!-- Блок пагинации -->
+                    <div class="products__pagination" id="pagination"></div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <div data-footer></div>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/store.js"></script>
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        const filters = { search: '', categories: [], sort: '' };
+        let currentPage = 1;
+        const PER_PAGE = 4; // По 4 товара на страницу (как в старом Laravel)
+
+        function renderFilters() {
+            const wrap = document.getElementById('category-filters');
+            wrap.innerHTML = `
+        <label class="filter-option">
+          <input type="checkbox" value="all" checked>
+          <span class="filter-checkbox"></span>
+          <span class="filter-label">Все категории</span>
+        </label>
+      ` + CATEGORIES.map(c => `
+        <label class="filter-option">
+          <input type="checkbox" value="${c.id}">
+          <span class="filter-checkbox"></span>
+          <span class="filter-label">${c.name}</span>
+        </label>
+      `).join('');
+
+            const all = wrap.querySelector('input[value="all"]');
+            const cats = wrap.querySelectorAll('input[type="checkbox"]:not([value="all"])');
+
+            all.addEventListener('change', () => {
+                if (all.checked) cats.forEach(c => c.checked = false);
+                currentPage = 1;
+                applyFilters();
+            });
+            cats.forEach(cb => cb.addEventListener('change', () => {
+                if (cb.checked) all.checked = false;
+                currentPage = 1;
+                applyFilters();
+            }));
+        }
+
+        function applyFilters() {
+            filters.search = document.getElementById('search-input').value.toLowerCase();
+            filters.sort = document.getElementById('sort-select').value;
+            const all = document.querySelector('input[value="all"]');
+            const checked = [...document.querySelectorAll('input[type="checkbox"]:not([value="all"]):checked')].map(i => parseInt(i.value));
+            filters.categories = all.checked ? [] : checked;
+            renderProducts();
+        }
+
+        function renderProducts() {
+            let list = PRODUCTS.filter(p => p.status === 1);
+            if (filters.search) list = list.filter(p => p.name.toLowerCase().includes(filters.search));
+            if (filters.categories.length) list = list.filter(p => filters.categories.includes(p.category_id));
+
+            // Сортировка
+            if (filters.sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+            if (filters.sort === 'price_desc') list.sort((a, b) => b.price - a.price);
+            if (filters.sort === 'popular') list.sort((a, b) => b.count - a.count); // Условная популярность по остаткам
+
+            const grid = document.getElementById('products-grid');
+            if (!list.length) {
+                grid.innerHTML = `<div class="empty-favorites"><div class="empty-icon"><i class="fas fa-box"></i></div><div class="empty-text">Ничего не найдено</div></div>`;
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            // Пагинация
+            const totalPages = Math.ceil(list.length / PER_PAGE);
+            if (currentPage > totalPages) currentPage = totalPages;
+            const start = (currentPage - 1) * PER_PAGE;
+            const paginatedList = list.slice(start, start + PER_PAGE);
+
+            grid.innerHTML = paginatedList.map(p => {
+                const isFav = Store.isFavorite(p.id);
+                return `
+          <div class="product-card">
+            <div class="product-actions">
+              <button class="action-btn ${isFav ? 'active' : ''}" onclick="toggleFav(${p.id}, this)" title="${isFav ? 'Убрать из избранного' : 'В избранное'}">
+                <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+              </button>
+            </div>
+            ${productImg(p, 'product-image')}
+            <div class="product-info">
+              <div class="product-category">${getCategoryName(p.category_id)}</div>
+              <h3 class="product-title"><a href="product.html?id=${p.id}">${p.name}</a></h3>
+              <div class="product-price-container">
+                <div class="product-price">
+                  <span class="current-price">${p.price.toLocaleString('ru-RU')} ₽</span>
+                  <span class="original-price">${Math.round(p.price * 1.25).toLocaleString('ru-RU')} ₽</span>
+                </div>
+                <div><span>В наличии: ${p.count}</span></div>
+              </div>
+              <a href="product.html?id=${p.id}" class="add-to-cart">Подробнее</a>
+            </div>
+          </div>`;
+            }).join('');
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const wrap = document.getElementById('pagination');
+            if (totalPages <= 1) { wrap.innerHTML = ''; return; }
+
+            let html = '<ul class="pagination">';
+            if (currentPage > 1) {
+                html += `<li class="page-item"><a class="page-btn" href="javascript:void(0)" onclick="changePage(${currentPage - 1})">&laquo;</a></li>`;
+            } else {
+                html += `<li class="page-item disabled"><span class="page-btn">&laquo;</span></li>`;
+            }
+
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li class="page-item"><a class="page-btn ${i === currentPage ? 'active' : ''}" href="javascript:void(0)" onclick="changePage(${i})">${i}</a></li>`;
+            }
+
+            if (currentPage < totalPages) {
+                html += `<li class="page-item"><a class="page-btn" href="javascript:void(0)" onclick="changePage(${currentPage + 1})">&raquo;</a></li>`;
+            } else {
+                html += `<li class="page-item disabled"><span class="page-btn">&raquo;</span></li>`;
+            }
+            html += '</ul>';
+            wrap.innerHTML = html;
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            renderProducts();
+            document.querySelector('.catalog-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function toggleFav(id, btn) {
+            const now = Store.toggleFavorite(id);
+            btn.classList.toggle('active', now);
+            const icon = btn.querySelector('i');
+            icon.className = now ? 'fas fa-heart' : 'far fa-heart';
+            btn.title = now ? 'Убрать из избранного' : 'В избранное';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFilters();
+            renderProducts();
+            document.getElementById('search-input').addEventListener('input', () => {
+                currentPage = 1;
+                applyFilters();
+            });
+            document.getElementById('sort-select').addEventListener('change', () => {
+                currentPage = 1;
+                applyFilters();
+            });
+        });
+    </script>
+</body>
+
+</html>

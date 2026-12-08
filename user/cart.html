@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина — Томиока Кос</title>
+    <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="user">
+    <div data-header></div>
+
+    <div class="container">
+        <h1 class="page-title">Корзина покупок</h1>
+
+        <div class="quick-actions" id="cart-actions" style="margin-bottom:20px; display:none;">
+            <button class="btn btn-danger" onclick="clearCart()">Очистить корзину</button>
+        </div>
+
+        <div class="cart-content">
+            <div class="cart-items">
+                <h2 class="section-title">Состав заказа</h2>
+                <div id="cart-list"></div>
+            </div>
+
+            <form class="order-form" onsubmit="event.preventDefault(); checkout();">
+                <h2 class="section-title">Оформление заказа</h2>
+
+                <div class="customer-info">
+                    <h3 style="margin-bottom:15px; color:var(--accent);">Ваши данные</h3>
+                    <div class="info-item">
+                        <span class="info-label">Имя:</span>
+                        <span class="info-value">Иванов Иван</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value">ivan@example.com</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Адрес доставки *</label>
+                    <input type="text" id="address" class="form-input" placeholder="Введите полный адрес доставки..."
+                        required>
+                </div>
+
+                <div class="order-summary" id="cart-summary"></div>
+
+                <div class="payment-info">
+                    <div class="form-group">
+                        <label class="form-label">Способ оплаты *</label>
+                        <select id="payment" class="form-select" required>
+                            <option value="cash">Наличными</option>
+                            <option value="bank_card">Банковской картой</option>
+                        </select>
+                    </div>
+                    <p class="payment-note">После нажатия «Оформить заказ» вы будете перенаправлены на защищённую
+                        страницу оплаты (демо).</p>
+                </div>
+
+                <button type="submit" class="checkout-btn"><i class="fas fa-lock"></i> Оформить заказ</button>
+            </form>
+        </div>
+    </div>
+
+    <div data-footer></div>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/store.js"></script>
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        function renderCart() {
+            const cart = Store.getCart();
+            const list = document.getElementById('cart-list');
+            const summary = document.getElementById('cart-summary');
+            const actions = document.getElementById('cart-actions');
+            const orderForm = document.querySelector('.order-form');
+
+            if (!cart.length) {
+                list.innerHTML = `<div class="empty-favorites"><div class="empty-icon"><i class="fas fa-shopping-cart"></i></div><div class="empty-text">В корзине пока нет товаров</div><a href="catalog.html" class="continue-shopping">Перейти в каталог</a></div>`;
+                summary.innerHTML = '';
+                if (actions) actions.style.display = 'none';
+                if (orderForm) orderForm.style.display = 'none';
+                return;
+            }
+
+            if (actions) actions.style.display = 'block';
+            if (orderForm) orderForm.style.display = 'block';
+
+            let total = 0, totalCount = 0;
+            list.innerHTML = cart.map(item => {
+                const p = getProductById(item.id);
+                if (!p) return '';
+                total += p.price * item.count;
+                totalCount += item.count;
+                return `
+          <div class="cart-item">
+            ${productImg(p, 'item-image')}
+            <div class="item-details">
+              <h3 class="item-name">${p.name}</h3>
+              <div class="item-category">${getCategoryName(p.category_id)}</div>
+              <div class="item-size">Размер: <strong>${item.size}</strong></div>
+              <div class="item-price">${p.price.toLocaleString('ru-RU')} ₽</div>
+            </div>
+            <div class="item-controls">
+              <div class="item-quantity">
+                <button class="quantity-btn" type="button" onclick="changeQty(${item.id}, '${item.size}', -1)">-</button>
+                <p>${item.count}</p>
+                <button class="quantity-btn" type="button" onclick="changeQty(${item.id}, '${item.size}', 1)">+</button>
+              </div>
+              <button class="item-remove" type="button" onclick="removeItem(${item.id}, '${item.size}')"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        `;
+            }).join('');
+
+            const delivery = Math.round(total * 0.25);
+            summary.innerHTML = `
+        <h3 style="margin-bottom:15px; color:var(--accent);">Сумма заказа</h3>
+        <div class="summary-item"><span>Товары (${totalCount} шт.)</span><span>${total.toLocaleString('ru-RU')} ₽</span></div>
+        <div class="summary-item"><span>Доставка (25%)</span><span>${delivery.toLocaleString('ru-RU')} ₽</span></div>
+        <div class="summary-item summary-total"><span>Итого к оплате</span><span>${(total + delivery).toLocaleString('ru-RU')} ₽</span></div>
+      `;
+        }
+
+        function changeQty(id, size, delta) {
+            if (delta > 0) {
+                if (!Store.addToCart(id, size)) alert('Нельзя добавить больше, чем есть в наличии');
+            } else {
+                Store.removeOne(id, size);
+            }
+            renderCart();
+        }
+        function removeItem(id, size) {
+            Store.removeItem(id, size);
+            renderCart();
+        }
+        function clearCart() {
+            if (confirm('Очистить корзину?')) {
+                Store.clearCart();
+                renderCart();
+            }
+        }
+        function checkout() {
+            const address = document.getElementById('address').value.trim();
+            if (!address) { alert('Введите адрес доставки'); return; }
+            if (!Store.getCart().length) { alert('Корзина пуста'); return; }
+            alert('Заказ успешно оформлен! Спасибо за покупку.');
+            Store.clearCart();
+            location.href = 'orders.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCart);
+    </script>
+</body>
+
+</html>

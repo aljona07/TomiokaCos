@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Товар — Томиока Кос</title>
+  <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="guest">
+  <div data-header></div>
+
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="index.html">Главная</a> / <a href="catalog.html">Каталог</a> / <span id="bc-name"></span>
+    </div>
+    <div class="product-main" id="product-main"></div>
+  </div>
+
+  <div data-footer></div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const id = parseInt(new URLSearchParams(location.search).get('id'));
+      const p = getProductById(id);
+      if (!p) { document.getElementById('product-main').innerHTML = '<p>Товар не найден</p>'; return; }
+      document.getElementById('bc-name').textContent = p.name;
+      document.getElementById('product-main').innerHTML = `
+        <div>${productImg(p, 'main-image')}</div>
+        <div class="product-info">
+          <div class="product-category">${getCategoryName(p.category_id)}</div>
+          <h1 class="product-title">${p.name}</h1>
+          <div class="product-price">
+            <span class="current-price">${p.price.toLocaleString('ru-RU')} ₽</span>
+            <span class="original-price">${Math.round(p.price * 1.25).toLocaleString('ru-RU')} ₽</span>
+          </div>
+          <div class="stock-info"><span class="in-stock">В наличии: ${p.count} шт.</span></div>
+          <div class="product-meta">
+            ${p.material ? `<div class="meta-item"><span class="meta-label">Материал:</span><span class="meta-value">${p.material}</span></div>` : ''}
+            <div class="meta-item"><span class="meta-label">Размеры:</span><span class="meta-value">${p.sizes.join(', ')}</span></div>
+          </div>
+          <div class="action-top-row" style="margin:20px 0;">
+            <a href="login.html" class="btn btn-primary">Войдите, чтобы купить</a>
+          </div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+
+</html>

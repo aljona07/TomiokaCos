@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новая заявка — Томиока Кос</title>
+    <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="seller">
+    <div data-header></div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Подача заявки на товар</h1>
+        </div>
+
+        <form class="product-form" id="createForm" onsubmit="handleCreate(event)">
+            <div class="form-row">
+                <div class="form-group"><label class="form-label">Название *</label><input type="text" id="p-name"
+                        class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Количество *</label><input type="number" id="p-count"
+                        class="form-input" required min="1" value="1"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label class="form-label">Цена (руб) *</label><input type="number" id="p-price"
+                        class="form-input" required min="0"></div>
+                <div class="form-group">
+                    <label class="form-label">Категория *</label>
+                    <select id="p-cat" class="form-select" required>
+                        <option value="1">Парики</option>
+                        <option value="2">Одежда</option>
+                        <option value="3">Линзы</option>
+                        <option value="4">Реквизит</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label class="form-label">Материал</label><input type="text" id="p-material"
+                        class="form-input" placeholder="Полиэстер..."></div>
+                <div class="form-group"><label class="form-label">Описание</label><input type="text" id="p-desc"
+                        class="form-input"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Изображение *</label>
+                <input type="file" class="form-input" accept="image/*" required>
+            </div>
+            <div class="form-actions">
+                <a href="index.html" class="btn btn-secondary">Отмена</a>
+                <button type="submit" class="btn btn-primary">Подать заявку</button>
+            </div>
+        </form>
+    </div>
+
+    <div data-footer></div>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/store.js"></script>
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        function handleCreate(e) {
+            e.preventDefault();
+
+            const newProduct = {
+                id: Date.now(), // Уникальный ID
+                name: document.getElementById('p-name').value,
+                price: parseInt(document.getElementById('p-price').value),
+                count: parseInt(document.getElementById('p-count').value),
+                category_id: parseInt(document.getElementById('p-cat').value),
+                material: document.getElementById('p-material').value,
+                description: document.getElementById('p-desc').value,
+                cover: imgUrl('products/placeholder.jpg'), // Заглушка, так как файл не загружается на сервер
+                status: 2, // 2 = На модерации
+                seller: 'Петров Пётр', // Имя текущего продавца
+                sizes: document.getElementById('p-cat').value == '2' ? CLOTHES_SIZES : UNI_SIZES
+            };
+
+            saveCustomProduct(newProduct);
+            alert('Заявка отправлена на модерацию!');
+            location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

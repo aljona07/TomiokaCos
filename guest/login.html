@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — Томиока Кос</title>
+    <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="guest">
+    <div data-header></div>
+
+    <div class="auth-page">
+        <div class="container auth-container">
+            <div class="logo"><img src="../assets/img/logo.svg" alt="Томиока Кос"></div>
+            <div class="form-section">
+                <div class="form-header">
+                    <h2 class="form-title">Вход в аккаунт</h2>
+                </div>
+                <div class="form-content">
+                    <form onsubmit="event.preventDefault(); location.href='../user/index.html';">
+                        <div class="form-group">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-input" placeholder="Email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Пароль *</label>
+                            <div class="password-container">
+                                <input type="password" class="form-input" placeholder="Пароль" required>
+                                <button type="button" class="toggle-password"><i class="far fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">Войти</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-footer></div>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/store.js"></script>
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои заказы — Томиока Кос</title>
+  <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="user">
+  <div data-header></div>
+
+  <div class="container">
+    <h1 class="page-title">Мои заказы</h1>
+    <div class="orders-list" id="orders-list"></div>
+  </div>
+
+  <div data-footer></div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    const statusNames = { new: 'Новый', accepted: 'Принят', in_deliver: 'В доставке', delivered: 'Доставлен', rejected: 'Отклонён' };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const wrap = document.getElementById('orders-list');
+      // Показываем демо-заказы, привязанные к пользователю Иванов
+      const myOrders = ORDERS_DEMO;
+      if (!myOrders.length) {
+        wrap.innerHTML = `<div class="empty-favorites"><div class="empty-icon"><i class="fas fa-shopping-bag"></i></div><div class="empty-text">У вас нет заказов</div></div>`;
+        return;
+      }
+      wrap.innerHTML = myOrders.map(o => {
+        let total = 0;
+        const items = o.items.map(i => {
+          const p = getProductById(i.product_id);
+          if (!p) return '';
+          total += i.price * i.count;
+          return `<div class="product-item">${productImg(p, 'product-image')}<div class="product-info"><div class="product-name">${p.name}</div><div class="product-price">${i.price.toLocaleString('ru-RU')} ₽</div></div><div class="product-quantity">${i.size} × ${i.count}</div></div>`;
+        }).join('');
+        return `
+          <div class="order-card">
+            <div class="order-header">
+              <div class="order-id">Заказ #${o.id}</div>
+              <div class="order-status status-new">${statusNames[o.status]}</div>
+            </div>
+            <div class="order-body">
+              <div class="customer-info">
+                <div class="customer-details">
+                  <div class="customer-name">${o.user}</div>
+                  <div class="customer-contact">
+                    <div>✉️ ${o.email}</div>
+                    <div>📍 ${o.address}</div>
+                  </div>
+                </div>
+                <div class="products-list">${items}</div>
+              </div>
+              <div class="order-summary">
+                <div class="order-total"><div class="total-amount">${total.toLocaleString('ru-RU')} ₽</div><div class="total-label">Сумма заказа</div></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Товар — Томиока Кос</title>
+    <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="user">
+    <div data-header></div>
+
+    <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Главная</a> / <a href="catalog.html">Каталог</a> / <span
+                id="bc-name"></span></div>
+        <div class="product-main" id="product-main"></div>
+        <div class="product-description" id="product-desc"></div>
+        <div class="reviews-section">
+            <div class="reviews-header">
+                <h2 class="section-title">Отзывы покупателей</h2>
+                <button class="review-btn" id="openReviewModal">Оставить отзыв</button>
+            </div>
+            <div class="reviews-list" id="reviews-list"></div>
+        </div>
+    </div>
+
+    <!-- Модалка отзыва с превью товара -->
+    <div class="modal-overlay" id="reviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Оставить отзыв</h2>
+                <button class="close-btn" id="closeModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+
+                <!-- 👇 Превью товара (заполняется в JS) -->
+                <div class="product-preview" id="review-product-preview"></div>
+
+                <form class="review-form" id="reviewForm">
+                    <div class="form-group">
+                        <label class="form-label">Текст отзыва *</label>
+                        <textarea id="reviewText" class="form-textarea" name="review_text"
+                            placeholder="Расскажите о вашем опыте использования товара..." required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelReview">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Опубликовать</button>
+                    </div>
+                    <div class="privacy-notice">
+                        Нажимая "Опубликовать отзыв", вы соглашаетесь с
+                        <a href="../assets/documents/doc.docx" download>правилами публикации отзывов</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div data-footer></div>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/store.js"></script>
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        let productId = null;
+        let selectedSize = null;
+
+        function renderProduct() {
+            const id = parseInt(new URLSearchParams(location.search).get('id'));
+            productId = id;
+            const p = getProductById(id);
+            if (!p) {
+                document.getElementById('product-main').innerHTML = '<p>Товар не найден</p>';
+                return;
+            }
+            selectedSize = p.sizes[0];
+            document.getElementById('bc-name').textContent = p.name;
+            const isFav = Store.isFavorite(p.id);
+
+            document.getElementById('product-main').innerHTML = `
+                <div>${productImg(p, 'main-image')}</div>
+                <div class="product-info">
+                  <div class="product-category">${getCategoryName(p.category_id)}</div>
+                  <h1 class="product-title">${p.name}</h1>
+                  <div class="product-price">
+                    <span class="current-price">${p.price.toLocaleString('ru-RU')} ₽</span>
+                    <span class="original-price">${Math.round(p.price * 1.25).toLocaleString('ru-RU')} ₽</span>
+                  </div>
+                  <div class="stock-info"><span class="in-stock">В наличии: ${p.count} шт.</span></div>
+                  <div class="product-meta">
+                    ${p.material ? `<div class="meta-item"><span class="meta-label">Материал:</span><span class="meta-value">${p.material}</span></div>` : ''}
+                    <div class="meta-item"><span class="meta-label">Размеры:</span><span class="meta-value">${p.sizes.join(', ')}</span></div>
+                  </div>
+                  <div class="action-top-row" style="margin:20px 0; display:flex; gap:10px;">
+                    <button class="btn btn-secondary" id="fav-btn">${isFav ? 'Убрать из избранного' : 'В избранное'}</button>
+                    ${p.category_id === 2 ? `<a href="size-guide.html?id=${p.id}" class="btn btn-secondary">Подобрать размер</a>` : ''}
+                  </div>
+                  <div class="action-bottom-row" style="display:flex; gap:15px; align-items:center; flex-wrap:wrap;">
+                    <select id="size-select" class="form-select" style="max-width:150px;">
+                      ${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
+                    </select>
+                    <div id="cart-controls"></div>
+                  </div>
+                </div>
+            `;
+
+            document.getElementById('product-desc').innerHTML = `
+                <h2 class="section-title">Описание товара</h2>
+                <p class="description-text">${p.description}</p>
+            `;
+
+            // 👇 Превью товара в модалке отзыва
+            const preview = document.getElementById('review-product-preview');
+            if (preview) {
+                preview.innerHTML = `
+                    ${productImg(p, 'product-image')}
+                    <div class="product-info-mini">
+                        <div class="product-name">${p.name}</div>
+                        <div class="product-category">${getCategoryName(p.category_id)}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('fav-btn').addEventListener('click', () => {
+                const now = Store.toggleFavorite(p.id);
+                document.getElementById('fav-btn').textContent = now ? 'Убрать из избранного' : 'В избранное';
+            });
+
+            document.getElementById('size-select').addEventListener('change', e => {
+                selectedSize = e.target.value;
+                renderCartControls();
+            });
+
+            renderCartControls();
+            renderReviews();
+        }
+
+        function renderCartControls() {
+            const qty = Store.getItemQuantity(productId, selectedSize);
+            const wrap = document.getElementById('cart-controls');
+            if (qty > 0) {
+                wrap.innerHTML = `
+                  <div class="count_product">
+                    <button class="count_card" onclick="removeOne()">-</button>
+                    <span class="count_card-c">${qty}</span>
+                    <button class="count_card" onclick="addOne()">+</button>
+                  </div>
+                `;
+            } else {
+                wrap.innerHTML = `<button class="btn btn-primary" onclick="addOne()">Добавить в корзину</button>`;
+            }
+        }
+
+        function addOne() {
+            if (Store.addToCart(productId, selectedSize)) renderCartControls();
+            else alert('Нельзя добавить больше, чем есть в наличии');
+        }
+
+        function removeOne() {
+            Store.removeOne(productId, selectedSize);
+            renderCartControls();
+        }
+
+        function renderReviews() {
+            const reviews = REVIEWS_DEMO.filter(r => r.product_id === productId && r.status === 'approved');
+            const list = document.getElementById('reviews-list');
+            if (!reviews.length) {
+                list.innerHTML = `<div class="empty-favorites"><div class="empty-icon"><i class="fas fa-star"></i></div><div class="empty-text">К этому товару нет отзывов</div></div>`;
+                return;
+            }
+
+            // Выводим все, но скрываем после 3-го (если больше 3)
+            const html = reviews.map((r, i) => `
+        <div class="review-item ${i >= 3 ? 'hidden-review' : ''}" style="${i >= 3 ? 'display:none;' : ''}">
+          <div class="review-header">
+            <div class="reviewer-info">
+              <div class="reviewer-avatar">${r.user[0]}</div>
+              <div>
+                <div class="reviewer-name">${r.user}</div>
+                <div class="review-date">${r.date}</div>
+              </div>
+            </div>
+          </div>
+          <div class="review-text">${r.text}</div>
+        </div>
+    `).join('');
+
+            // Кнопка "Показать все", если отзывов больше 3
+            const btnHtml = reviews.length > 3
+                ? `<div style="text-align:center; margin-top:20px;"><button class="btn btn-secondary btn_review" onclick="showAllReviews()">Показать все отзывы</button></div>`
+                : '';
+
+            list.innerHTML = html + btnHtml;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProduct();
+
+            // Модалка отзыва
+            const modal = document.getElementById('reviewModal');
+            const openBtn = document.getElementById('openReviewModal');
+            const closeBtn = document.getElementById('closeModal');
+            const cancelBtn = document.getElementById('cancelReview');
+            const form = document.getElementById('reviewForm');
+
+            function closeModal() {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+                if (form) form.reset();
+            }
+
+            if (openBtn && modal) {
+                openBtn.addEventListener('click', () => {
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+            if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && modal && modal.classList.contains('active')) closeModal();
+            });
+
+            // Отправка отзыва (демо)
+            if (form) {
+                form.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const text = document.getElementById('reviewText').value.trim();
+                    if (!text) {
+                        alert('Напишите текст отзыва');
+                        return;
+                    }
+                    alert('Отзыв отправлен на модерацию!');
+                    closeModal();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

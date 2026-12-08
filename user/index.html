@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru" data-base="../">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Томиока Кос — Главная</title>
+    <link rel="shortcut icon" href="../assets/img/fav.svg" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/extra.css">
+</head>
+
+<body data-role="user">
+    <div data-header></div>
+
+    <!-- БАННЕР: 3 слайда с реальными картинками -->
+    <div class="banner">
+        <div class="slides">
+            <div class="slide active">
+                <img src="../assets/img/main/banner.png" alt="Косплей 1" class="slide-img"
+                    onerror="this.style.display='none';">
+                <div class="slide-content">
+                    <h1 class="main-title">ВОССОЗДАЙ ОБРАЗ<br>ЛЮБИМОГО ПЕРСОНАЖА</h1>
+                    <h2 class="subtitle">С "ТОМИОКАКОС"</h2>
+                    <p class="description">Мы создаем уникальные образы с хорошим качеством по доступным ценам.</p>
+                    <a href="catalog.html" class="cta-button">В КАТАЛОГ</a>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="../assets/img/main/banner2.png" alt="Косплей 2" class="slide-img"
+                    onerror="this.style.display='none';">
+                <div class="slide-content">
+                    <h1 class="main-title">КАЧЕСТВЕННЫЕ<br>МАТЕРИАЛЫ</h1>
+                    <h2 class="subtitle">ПРОФЕССИОНАЛЬНЫЙ ПОДХОД</h2>
+                    <p class="description">Только лучшие ткани и аксессуары для вашего идеального образа.</p>
+                    <a href="catalog.html" class="cta-button">В КАТАЛОГ</a>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="../assets/img/main/banner3.png" alt="Косплей 3" class="slide-img"
+                    onerror="this.style.display='none';">
+                <div class="slide-content">
+                    <h1 class="main-title">ИНДИВИДУАЛЬНЫЙ<br>ПОДХОД</h1>
+                    <h2 class="subtitle">КОСТЮМЫ НА ЗАКАЗ</h2>
+                    <p class="description">Создаем уникальные костюмы по вашим меркам и пожеланиям.</p>
+                    <a href="catalog.html" class="cta-button">В КАТАЛОГ</a>
+                </div>
+            </div>
+        </div>
+        <div class="slider-nav">
+            <div class="nav-dot active" data-slide="0"></div>
+            <div class="nav-dot" data-slide="1"></div>
+            <div class="nav-dot" data-slide="2"></div>
+        </div>
+    </div>
+
+    <!-- О НАС (полный блок) -->
+    <section class="about-section" id="about">
+        <div class="container">
+            <div class="about-content">
+                <span class="section-subtitle">О нашем магазине</span>
+                <h2 class="section-title">Томиока Кос</h2>
+                <p class="about-text">
+                    <span class="about-highlight">ТомиокаКос</span> — это не просто магазин косплея,
+                    а настоящее сообщество энтузиастов. Мы создаем костюмы, которые помогают
+                    оживить ваших любимых персонажей из аниме, игр и фильмов.
+                </p>
+                <p class="about-text">
+                    Наша команда состоит из опытных мастеров, которые понимают каждую деталь
+                    и стремятся к совершенству в каждом костюме. Мы гордимся тем, что помогаем
+                    косплей-сообществу становиться ярче и профессиональнее.
+                </p>
+                <div class="about-features">
+                    <div class="feature-card">
+                        <div class="feature-icon"
+                            style="font-size:3rem; color:var(--primary); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-palette"></i></div>
+                        <h3 class="feature-title">Уникальный дизайн</h3>
+                        <p class="feature-text">Каждый костюм создается с вниманием к деталям и аутентичности образа</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"
+                            style="font-size:3rem; color:var(--primary); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-scroll"></i></div>
+                        <h3 class="feature-title">Качественные материалы</h3>
+                        <p class="feature-text">Используем только проверенные ткани и материалы для долговечности</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"
+                            style="font-size:3rem; color:var(--primary); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-handshake"></i></div>
+                        <h3 class="feature-title">Поддержка сообщества</h3>
+                        <p class="feature-text">Активно участвуем в косплей-ивентах и поддерживаем начинающих</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Новинки -->
+    <section class="new-products-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Пополнение коллекции</span>
+                <h2 class="section-title">✨ Новые поступления</h2>
+                <p class="section-desc">Свежие образы, созданные с любовью к деталям</p>
+            </div>
+            <div class="new-products-grid" id="latest-products"></div>
+            <div class="catalog-link">
+                <a href="catalog.html" class="btn btn-primary">Смотреть весь каталог →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="faq-container">
+                <span class="section-subtitle">Помощь и поддержка</span>
+                <h2 class="section-title">Частые вопросы</h2>
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">Как выбрать правильный размер костюма?</div>
+                        <div class="accordion-content">
+                            <p class="accordion-text">У нас есть подробная таблица размеров для каждого товара.
+                                Рекомендуем снять свои мерки и сравнить с таблицей. Если останутся сомнения, наш
+                                консультант поможет подобрать идеальный размер.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">Сколько времени занимает доставка костюма?</div>
+                        <div class="accordion-content">
+                            <p class="accordion-text">Стандартные сроки доставки — от 2 до 6 недель, в зависимости от
+                                сложности костюма. Срочные заказы обсуждаются индивидуально.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">Можно ли внести изменения в готовый дизайн?</div>
+                        <div class="accordion-content">
+                            <p class="accordion-text">Да, мы открыты к пожеланиям! После обсуждения дизайна мы
+                                предоставляем эскиз для утверждения. На этапе создания эскиза можно внести любые
+                                изменения.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">Какие способы оплаты вы принимаете?</div>
+                        <div class="accordion-content">
+                            <p class="accordion-text">Мы принимаем банковские карты, электронные кошельки, переводы. Для
+                                индивидуальных заказов возможна оплата в рассрочку.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">Организуете ли вы доставку в другие страны?</div>
+                        <div class="accordion-content">
+                            <p class="accordion-text">Да, мы осуществляем международную доставку. Стоимость и сроки
+                                рассчитываются индивидуально в зависимости от страны назначения.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div data-footer></div>
+
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/store.js"></script>
+    <script src="../assets/js/components.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('latest-products');
+            const latest = [...PRODUCTS].sort((a, b) => b.id - a.id).slice(0, 3);
+            grid.innerHTML = latest.map(p => `
+        <div class="product-card new-product-card">
+          <div class="product-badge">Новинка</div>
+          ${productImg(p, 'product-image')}
+          <div class="product-info">
+            <div class="product-category">${getCategoryName(p.category_id)}</div>
+            <h3 class="product-title"><a href="product.html?id=${p.id}">${p.name}</a></h3>
+            <div class="product-price-container">
+              <div class="product-price">
+                <span class="current-price">${p.price.toLocaleString('ru-RU')} ₽</span>
+                <span class="original-price">${Math.round(p.price * 1.25).toLocaleString('ru-RU')} ₽</span>
+              </div>
+            </div>
+            <a href="product.html?id=${p.id}" class="add-to-cart">Подробнее</a>
+          </div>
+        </div>
+      `).join('');
+        });
+    </script>
+</body>
+
+</html>
